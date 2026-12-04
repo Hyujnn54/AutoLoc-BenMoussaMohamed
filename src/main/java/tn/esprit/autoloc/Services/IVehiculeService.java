@@ -1,9 +1,11 @@
 package tn.esprit.autoloc.Services;
 
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.web.dto.VehiculeEquipementCreationRequest;
 import tn.esprit.autoloc.web.dto.VehiculeDto;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,6 +16,11 @@ public interface IVehiculeService {
     Vehicule addVehiculeWithEquipement(VehiculeEquipementCreationRequest request);
 
     List<Vehicule> getAllVehicules();
+
+    List<VehiculeDto> getVehiculesDtoByCategorie(CategorieVehicule categorie);
+
+    List<VehiculeDto> getVehiculesDtoByCategorieAndTarif(
+            CategorieVehicule categorie, BigDecimal tarifMin, BigDecimal tarifMax);
 
     Optional<Vehicule> getVehiculeById(Long id);
 

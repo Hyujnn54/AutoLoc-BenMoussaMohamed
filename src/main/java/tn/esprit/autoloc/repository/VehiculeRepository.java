@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +34,9 @@ public interface VehiculeRepository extends JpaRepository<Vehicule, Long> {
     List<Vehicule> findByStatut(StatutVehicule statut);
 
     List<Vehicule> findByCategorie(CategorieVehicule categorie);
+
+    List<Vehicule> findByCategorieAndTarifJournalierBetween(
+            CategorieVehicule categorie, BigDecimal tarifMin, BigDecimal tarifMax);
 
     List<Vehicule> findByAgence_IdAgence(Long agenceId);
 

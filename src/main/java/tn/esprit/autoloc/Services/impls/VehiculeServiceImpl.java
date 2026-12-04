@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Services.IVehiculeService;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.AgenceRepository;
@@ -15,6 +16,7 @@ import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 import tn.esprit.autoloc.web.dto.VehiculeDto;
 import tn.esprit.autoloc.web.dto.VehiculeEquipementCreationRequest;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -79,6 +81,23 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Transactional(readOnly = true)
     public List<Vehicule> getAllVehicules() {
         return vehiculeRepository.findAll();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDto> getVehiculesDtoByCategorie(CategorieVehicule categorie) {
+        return vehiculeMapper.toDto(vehiculeRepository.findByCategorie(categorie));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDto> getVehiculesDtoByCategorieAndTarif(
+            CategorieVehicule categorie, BigDecimal tarifMin, BigDecimal tarifMax) {
+        if (tarifMin.compareTo(tarifMax) > 0) {
+            throw new IllegalArgumentException("Le tarif minimum doit être inférieur ou égal au tarif maximum");
+        }
+        return vehiculeMapper.toDto(
+                vehiculeRepository.findByCategorieAndTarifJournalierBetween(categorie, tarifMin, tarifMax));
     }
 
     @Override

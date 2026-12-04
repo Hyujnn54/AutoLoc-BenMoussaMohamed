@@ -8,11 +8,13 @@ import org.springframework.http.ResponseEntity;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.Services.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeDto;
 import tn.esprit.autoloc.web.dto.VehiculeEquipementCreationRequest;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Tag(name = "VehiculeMohamed", description = "Operations related to Vehicule")
@@ -48,6 +50,29 @@ public class VehiculeController {
     @GetMapping
     public ResponseEntity<List<Vehicule>> getAllVehicules() {
         return ResponseEntity.ok(vehiculeService.getAllVehicules());
+    }
+
+    @Operation(summary = "Récupérer les véhicules au format DTO par catégorie",
+            description = "Filtre les véhicules par catégorie (CITADINE, BERLINE, SUV ou UTILITAIRE) et retourne leurs informations au format DTO.")
+    @GetMapping("/dto/categorie/{categorie}")
+    public ResponseEntity<List<VehiculeDto>> getVehiculesDtoByCategorie(
+            @PathVariable CategorieVehicule categorie) {
+        return ResponseEntity.ok(vehiculeService.getVehiculesDtoByCategorie(categorie));
+    }
+
+    @Operation(summary = "Filtrer les véhicules DTO par catégorie et tarif",
+            description = "Retourne les véhicules de la catégorie indiquée dont le tarif journalier est compris entre les bornes incluses.")
+    @GetMapping("/dto/categorie/{categorie}/tarif")
+    public ResponseEntity<List<VehiculeDto>> getVehiculesDtoByCategorieAndTarif(
+            @PathVariable CategorieVehicule categorie,
+            @RequestParam BigDecimal min,
+            @RequestParam BigDecimal max) {
+        try {
+            return ResponseEntity.ok(
+                    vehiculeService.getVehiculesDtoByCategorieAndTarif(categorie, min, max));
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     @Operation(summary = "Récupérer un véhicule par son ID", description = "Récupère les détails d'un véhicule existant en utilisant son ID.")
